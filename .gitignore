@@ -1,0 +1,9 @@
+node_modules/
+.claude/
+dist/
+target/
+src-tauri/gen/
+__pycache__/
+*.log
+.e2e/
+test-output/

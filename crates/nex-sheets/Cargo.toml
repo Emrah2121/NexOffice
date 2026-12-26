@@ -1,0 +1,17 @@
+[package]
+name = "nex-sheets"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+imbl = "7.1.0"
+nex-core.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

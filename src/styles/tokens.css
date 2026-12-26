@@ -1,0 +1,99 @@
+/* The only place for raw colours. Components use the semantic names below. */
+:root {
+  --font-ui: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 13px;
+  --text-lg: 15px;
+  --text-xl: 20px;
+  --text-2xl: 26px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --control: 28px;
+  --speed: 120ms;
+
+  --writer: #2b62e3;
+  --sheets: #15803d;
+  --slides: #cf4a12;
+  --pdf: #c62839;
+
+  color-scheme: light;
+  --bg: #eef0f4;
+  --bg-chrome: #e6e9ef;
+  --surface: #ffffff;
+  --surface-2: #f7f8fa;
+  --surface-3: #eff1f5;
+  --hover: #e9ecf2;
+  --pressed: #dde2eb;
+  --selected: #dfe8fd;
+  --selected-text: #1c47b5;
+  --border: #dadfe7;
+  --border-strong: #b9c1ce;
+  --text: #1b2130;
+  --text-2: #4c566a;
+  --text-3: #657085;
+  --accent: #2b57d9;
+  --accent-hover: #2249bf;
+  --on-accent: #ffffff;
+  --focus: #2b57d9;
+  --danger: #b91c2c;
+  --danger-bg: #fdecee;
+  --warning: #8a5300;
+  --warning-bg: #fff4dc;
+  --success: #146c37;
+  --shadow-1: 0 1px 2px rgb(23 32 56 / 8%);
+  --shadow-2: 0 4px 16px rgb(23 32 56 / 14%), 0 0 0 1px rgb(23 32 56 / 6%);
+  --shadow-3: 0 16px 48px rgb(23 32 56 / 24%), 0 0 0 1px rgb(23 32 56 / 8%);
+  --shadow-page: 0 1px 3px rgb(23 32 56 / 16%), 0 0 0 1px rgb(23 32 56 / 6%);
+  --scroll: #bcc4d0;
+  --backdrop: rgb(20 26 40 / 38%);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --writer: #7ea6ff;
+  --sheets: #57c785;
+  --slides: #ff976b;
+  --pdf: #ff8590;
+
+  --bg: #14161b;
+  --bg-chrome: #1a1d23;
+  --surface: #1f232a;
+  --surface-2: #23272f;
+  --surface-3: #2a2f38;
+  --hover: #2d333d;
+  --pressed: #373e4a;
+  --selected: #27386a;
+  --selected-text: #cbd9ff;
+  --border: #323843;
+  --border-strong: #4a5362;
+  --text: #e8ebf1;
+  --text-2: #b8c0ce;
+  --text-3: #97a1b2;
+  --accent: #4f7bf5;
+  --accent-hover: #6489f7;
+  --on-accent: #0c1224;
+  --focus: #8fb0ff;
+  --danger: #ff8d97;
+  --danger-bg: #41222a;
+  --warning: #f2c26b;
+  --warning-bg: #3a2f1b;
+  --success: #6fd29a;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 40%);
+  --shadow-2: 0 6px 20px rgb(0 0 0 / 46%), 0 0 0 1px rgb(255 255 255 / 7%);
+  --shadow-3: 0 18px 56px rgb(0 0 0 / 60%), 0 0 0 1px rgb(255 255 255 / 8%);
+  --shadow-page: 0 1px 4px rgb(0 0 0 / 50%);
+  --scroll: #4a5362;
+  --backdrop: rgb(0 0 0 / 55%);
+}

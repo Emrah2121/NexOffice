@@ -1,0 +1,85 @@
+/* Shared by the editor and the print layout, so both look the same. */
+.nex-doc {
+  color: #000;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  tab-size: 36pt;
+  font-variant-ligatures: none;
+}
+.nex-doc [data-marker]::before {
+  display: inline-block;
+  min-width: var(--hang);
+  text-indent: 0;
+  font-weight: normal;
+  font-style: normal;
+  content: attr(data-marker);
+}
+.nex-doc a {
+  cursor: pointer;
+  color: #0b57c4;
+  text-decoration: underline;
+}
+.nex-doc [class^='ps-TOC'] a {
+  color: inherit;
+  text-decoration: none;
+}
+.nex-doc :is(sup, sub) {
+  font-size: 0.65em;
+  line-height: 0;
+}
+.nex-doc ins {
+  color: #146c37;
+}
+.nex-doc img {
+  max-width: 100%;
+  vertical-align: bottom;
+}
+.nex-doc table {
+  margin: 0 0 6pt;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.nex-doc td {
+  position: relative;
+  padding: 1pt 5.4pt;
+  border: 0.5pt solid #000;
+  vertical-align: top;
+}
+.nex-doc {
+  counter-reset: footnote endnote;
+}
+.nex-doc .footnote {
+  counter-increment: footnote;
+}
+.nex-doc .footnote::before {
+  content: counter(footnote);
+}
+.nex-doc .endnote {
+  counter-increment: endnote;
+}
+.nex-doc .endnote::before {
+  content: counter(endnote, lower-roman);
+}
+.nex-doc .opaque-hidden {
+  display: none;
+}
+@media print {
+  .nex-doc .plain td {
+    border: 0;
+  }
+  .nex-doc .page-break {
+    display: block;
+    height: 0;
+    break-after: page;
+  }
+  .nex-doc [data-break],
+  .nex-doc [data-section] + * {
+    break-before: page;
+  }
+  .nex-doc :is(h1, h2, h3, h4, h5, h6) {
+    break-after: avoid;
+  }
+  .nex-doc :is(tr, img) {
+    break-inside: avoid;
+  }
+}

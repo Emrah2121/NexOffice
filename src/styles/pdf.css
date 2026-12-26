@@ -1,0 +1,177 @@
+/* The rules that the pdf.js page, text and annotation layers need. Based on pdf_viewer.css from
+   pdf.js, Copyright Mozilla Foundation, Apache License 2.0. */
+.pdfViewer {
+  --scale-factor: 1;
+  padding: 14px 0 4px;
+}
+.pdfViewer.copyAll {
+  cursor: wait;
+}
+.pdfViewer .page {
+  --user-unit: 1;
+  --total-scale-factor: calc(var(--scale-factor) * var(--user-unit));
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+
+  position: relative;
+  margin: 0 auto 14px;
+  background: #fff;
+  box-shadow: var(--shadow-1);
+  direction: ltr;
+}
+.pdfViewer .canvasWrapper {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.pdfViewer .canvasWrapper canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  contain: content;
+}
+.pdfViewer [data-main-rotation='90'] {
+  transform: rotate(90deg) translateY(-100%);
+}
+.pdfViewer [data-main-rotation='180'] {
+  transform: rotate(180deg) translate(-100%, -100%);
+}
+.pdfViewer [data-main-rotation='270'] {
+  transform: rotate(270deg) translateX(-100%);
+}
+
+.pdfViewer .textLayer {
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: clip;
+  color-scheme: only light;
+  line-height: 1;
+  letter-spacing: normal;
+  text-align: initial;
+  text-size-adjust: none;
+  transform-origin: 0 0;
+}
+.pdfViewer .textLayer :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0 0;
+  user-select: text;
+}
+.pdfViewer .textLayer > :not(.markedContent),
+.pdfViewer .textLayer .markedContent span:not(.markedContent) {
+  --font-height: 0;
+  --scale-x: 1;
+  --rotate: 0deg;
+
+  z-index: 1;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+.pdfViewer .textLayer .markedContent {
+  display: contents;
+}
+.pdfViewer .textLayer span[role='img'] {
+  cursor: default;
+  user-select: none;
+}
+.pdfViewer .textLayer .highlight {
+  margin: -1px;
+  padding: 1px;
+  border-radius: 3px;
+  background: rgb(255 200 0 / 40%);
+}
+.pdfViewer .textLayer .highlight.appended {
+  position: initial;
+}
+.pdfViewer .textLayer .highlight.selected {
+  background: rgb(255 110 0 / 50%);
+  scroll-margin: 90px;
+}
+.pdfViewer .textLayer ::selection {
+  background: rgb(40 100 255 / 30%);
+  color: transparent;
+}
+.pdfViewer .textLayer br::selection {
+  background: transparent;
+}
+.pdfViewer .textLayer .endOfContent {
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: 0;
+  display: block;
+  cursor: default;
+  user-select: none;
+}
+.pdfViewer .textLayer.selecting .endOfContent {
+  top: 0;
+}
+
+.pdfViewer .annotationLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color-scheme: only light;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+.pdfViewer .annotationLayer section {
+  position: absolute;
+  box-sizing: border-box;
+  text-align: initial;
+  pointer-events: auto;
+  transform-origin: 0 0;
+}
+.pdfViewer .textLayer.selecting ~ .annotationLayer section {
+  pointer-events: none;
+}
+.pdfViewer .annotationLayer .linkAnnotation > a {
+  position: absolute;
+  inset: 0;
+}
+.pdfViewer .annotationLayer .linkAnnotation > a:hover {
+  background: rgb(255 220 0 / 25%);
+}
+.pdfViewer .annotationLayer .textAnnotation img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pdfViewer .annotationLayer .annotationContent {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.pdfViewer .annotationLayer .overlaidText {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.pdfViewer .annotationLayer .popup {
+  position: absolute;
+  width: max-content;
+  max-width: 280px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #fff6c9;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 30%);
+  color: #222;
+  font-size: 12px;
+  white-space: pre-wrap;
+  user-select: text;
+}
+.pdfViewer .annotationLayer .popupTriggerArea {
+  cursor: pointer;
+}

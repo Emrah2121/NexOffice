@@ -1,0 +1,44 @@
+/* Slides are laid out in points, one CSS pixel each, and scaled as a whole. */
+.slide-text {
+  --s: 1;
+  --t: 1;
+  color: #000;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  font-kerning: normal;
+  tab-size: 72px;
+}
+
+.slide-text p {
+  margin: 0;
+}
+
+.slide-text p:first-child {
+  margin-top: 0 !important;
+}
+
+.slide-text a {
+  color: inherit;
+}
+
+.slide-text p[data-marker]::before {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: var(--mw);
+  padding-right: 0.25em;
+  color: var(--mc);
+  font-family: var(--mf);
+  font-size: var(--ms);
+  font-weight: 400;
+  font-style: normal;
+  text-indent: 0;
+  text-align: left;
+  text-transform: none;
+  white-space: pre;
+  content: attr(data-marker);
+}
+
+.slide-text .token {
+  border-radius: 2px;
+  background: rgb(128 128 128 / 22%);
+}

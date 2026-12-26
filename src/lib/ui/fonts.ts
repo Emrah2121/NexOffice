@@ -1,0 +1,32 @@
+/** Fonts that come with Windows or Office. The font boxes accept any other name too. */
+export const FONTS = [
+  'Aptos',
+  'Arial',
+  'Arial Black',
+  'Bahnschrift',
+  'Book Antiqua',
+  'Calibri',
+  'Calibri Light',
+  'Cambria',
+  'Candara',
+  'Century Gothic',
+  'Comic Sans MS',
+  'Consolas',
+  'Constantia',
+  'Corbel',
+  'Courier New',
+  'Franklin Gothic Medium',
+  'Garamond',
+  'Georgia',
+  'Impact',
+  'Lucida Console',
+  'Palatino Linotype',
+  'Segoe UI',
+  'Sitka Text',
+  'Tahoma',
+  'Times New Roman',
+  'Trebuchet MS',
+  'Verdana',
+];
+
+export const SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72];
