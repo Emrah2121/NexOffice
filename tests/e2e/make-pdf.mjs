@@ -21,9 +21,9 @@ const PAD = Buffer.from('28BF4E5E4E758A4164004E56FFFA01082E2E00B6D0683E802F0CA9F
 
 /**
  * Makes a PDF. Each page has `text`, and may have `size`, `rotate`, `link` (a web address) and
- * `jump` (a page number). Headings point to the pages with the same place in the list.
+ * `jump` (a page number). `scan` is a JPEG that fills every page, stored once for each. Headings point to the pages with the same place in the list.
  */
-export function makePdf({ pages, headings = [], password, filler = 0 }) {
+export function makePdf({ pages, headings = [], password, filler = 0, scan }) {
   const objects = [];
   const add = (body, stream) => objects.push({ body, stream });
   const kids = pages.map((_, i) => `${4 + i * 2} 0 R`);
@@ -33,6 +33,7 @@ export function makePdf({ pages, headings = [], password, filler = 0 }) {
   const GROUP = 25;
   const groups = pages.length > GROUP ? Math.ceil(pages.length / GROUP) : 0;
   const groupAt = outline + (headings.length ? headings.length + 1 : 0);
+  const scanAt = groupAt + groups;
   const top = groups ? Array.from({ length: groups }, (_, i) => `${groupAt + i} 0 R`) : kids;
   add(`<</Type/Pages/Kids[${top.join(' ')}]/Count ${pages.length}>>`);
   add('<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>');
@@ -44,10 +45,16 @@ export function makePdf({ pages, headings = [], password, filler = 0 }) {
     if (page.jump) notes.push(`<</Type/Annot/Subtype/Link${box}/Dest[${kids[page.jump - 1]}/Fit]>>`);
     add(
       `<</Type/Page/Parent ${groups ? groupAt + Math.floor(i / GROUP) : 2} 0 R/MediaBox[0 0 ${w} ${h}]/Rotate ${page.rotate ?? 0}/Contents ${5 + i * 2} 0 R` +
-        `/Resources<</Font<</F 3 0 R>>>>/Annots[${notes.join('')}]>>`,
+        `/Resources<</Font<</F 3 0 R>>${scan ? `/XObject<</I ${scanAt + i} 0 R>>` : ''}>>/Annots[${notes.join('')}]>>`,
     );
     const lines = page.text.split('\n').map((line) => `(${line}) Tj T*`);
-    add('', Buffer.from(`BT /F 24 Tf 30 TL 60 ${h - 132} Td ${lines.join(' ')} ET\n${' '.repeat(filler)}`));
+    const picture = scan ? `q ${w} 0 0 ${h} 0 0 cm /I Do Q ` : '';
+    add(
+      '',
+      Buffer.from(
+        `${picture}BT /F 24 Tf 30 TL 60 ${h - 132} Td ${lines.join(' ')} ET\n${' '.repeat(filler)}`,
+      ),
+    );
   });
   if (headings.length) {
     const at = (i) => `${outline + 1 + i} 0 R`;
@@ -62,6 +69,11 @@ export function makePdf({ pages, headings = [], password, filler = 0 }) {
   for (let i = 0; i < groups; i++) {
     const part = kids.slice(i * GROUP, (i + 1) * GROUP);
     add(`<</Type/Pages/Parent 2 0 R/Kids[${part.join(' ')}]/Count ${part.length}>>`);
+  }
+  if (scan) {
+    const { width, height, data } = scan;
+    const kind = `/Type/XObject/Subtype/Image/Width ${width}/Height ${height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode`;
+    pages.forEach(() => add(kind, data));
   }
   let trailer = '';
   let encrypt = (data) => data;
@@ -86,7 +98,7 @@ export function makePdf({ pages, headings = [], password, filler = 0 }) {
     const place = length;
     push(Buffer.from(`${i + 1} 0 obj\n`));
     if (stream) {
-      push(Buffer.from(`<</Length ${stream.length}>>\nstream\n`));
+      push(Buffer.from(`<<${body}/Length ${stream.length}>>\nstream\n`));
       push(encrypt(stream, i + 1));
       push(Buffer.from('\nendstream'));
     } else push(Buffer.from(body));

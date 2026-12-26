@@ -55,6 +55,9 @@ export async function openPdf(doc: string, onfail: (error: unknown) => void) {
     disableStream: true,
     enableXfa: false,
     maxImageSize: 100_000_000,
+    // Both would hand pictures over as graphics memory, which piled up to several GB for scanned pages.
+    isImageDecoderSupported: false,
+    isOffscreenCanvasSupported: false,
     cMapUrl: `${ASSETS}cmaps/`,
     standardFontDataUrl: `${ASSETS}standard_fonts/`,
     wasmUrl: `${ASSETS}wasm/`,

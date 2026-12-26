@@ -8,7 +8,7 @@ Current status is in [ROADMAP.md](ROADMAP.md); file-format support is in [COMPAT
 
 ## Install
 
-Run `NexOffice_0.1.0_x64-setup.exe` (made by `npm run tauri build` in `target/release/bundle/nsis/`). It installs for the current user, needs no administrator, and adds NexOffice to "Open with" without changing which program opens your files. The installer is not signed, so Windows SmartScreen shows a warning. If WebView2 is missing, the installer downloads it from Microsoft; that is the only step that needs internet. Remove NexOffice in Windows Settings, Apps. Your documents stay.
+Run `NexOffice_0.1.1_x64-setup.exe` (made by `npm run tauri build` in `target/release/bundle/nsis/`). It installs for the current user, needs no administrator, and adds NexOffice to "Open with" without changing which program opens your files. The installer is not signed, so Windows SmartScreen shows a warning. If WebView2 is missing, the installer downloads it from Microsoft; that is the only step that needs internet. Remove NexOffice in Windows Settings, Apps. Your documents stay.
 
 Measurements are in [PERFORMANCE.md](PERFORMANCE.md), security in [SECURITY.md](SECURITY.md).
 

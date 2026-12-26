@@ -601,7 +601,7 @@ dependencies = [
 
 [[package]]
 name = "damage-tests"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "nex-core",
  "nex-sheets",
@@ -2036,7 +2036,7 @@ checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
 
 [[package]]
 name = "nex-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "quick-xml 0.43.0",
  "serde",
@@ -2048,7 +2048,7 @@ dependencies = [
 
 [[package]]
 name = "nex-sheets"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "imbl",
  "nex-core",
@@ -2058,7 +2058,7 @@ dependencies = [
 
 [[package]]
 name = "nex-slides"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "nex-core",
  "serde",
@@ -2067,7 +2067,7 @@ dependencies = [
 
 [[package]]
 name = "nex-writer"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "nex-core",
  "serde",
@@ -2077,7 +2077,7 @@ dependencies = [
 
 [[package]]
 name = "nexoffice"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "nex-core",
  "nex-sheets",

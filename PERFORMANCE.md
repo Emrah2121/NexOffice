@@ -31,7 +31,9 @@ Judged by private bytes, which also counts memory Windows has moved out, idle is
 
 ## What was changed because of measurements
 - GPU rasterisation in WebView2 is off (`additionalBrowserArgs`). After scrolling through a 200-page PDF, the graphics process fell from 375 to 101 MB. The price is 5 to 14 MB more in most other situations. Wheel scrolling stayed at 60 frames per second in all four editors (median 16.7 ms, 95th percentile at most 17.2 ms).
-- The PDF reader frees pages far from view; pdf.js alone keeps ten.
+- Pictures in PDFs stay out of graphics memory (`src/lib/pdf/source.ts`). pdf.js handed them over as graphics memory, which was not freed in time: 60 scanned pages (50 MB) took 2,950 MB of private bytes after opening and take 407 MB now. A 59-page catalogue with 900 pictures (10 MB) went from 1,270-1,970 MB while reading to 510-570 MB, and reaches 900 MB while zooming.
+- The page list frees what a small picture needed as soon as it is drawn.
+- The PDF reader frees pages far from view; pdf.js alone keeps ten. The neighbours of visible pages stay: pdf.js draws them in advance, and freeing them made it draw the same page again without end. With the catalogue open and untouched, that took 140 % of one core; now it takes none. Wheel scrolling went from 125 % to 42 % of one core.
 - Reading 80 pages of the 500-page PDF: 495 MB before these changes, 292 MB after. Part of the gain on opening (339 to 267 MB) comes from the test file, which now has a page tree as real files do. A PDF with one flat list of all its pages is still read completely when it opens.
 
 ## Large workbooks

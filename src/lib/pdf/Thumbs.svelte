@@ -18,8 +18,8 @@
   });
   const height = $derived(Math.round(WIDTH * ratio));
   const step = $derived(height + 30);
-  const first = $derived(Math.max(0, Math.floor((top - room) / step)));
-  const last = $derived(Math.min(editor.count, Math.ceil((top + room * 2) / step)));
+  const first = $derived(Math.max(0, Math.floor((top - room / 2) / step)));
+  const last = $derived(Math.min(editor.count, Math.ceil((top + room * 1.5) / step)));
   const shown = $derived(Array.from({ length: Math.max(0, last - first) }, (_, i) => first + i + 1));
 
   $effect(() => {

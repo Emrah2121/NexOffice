@@ -57,10 +57,9 @@ export class Viewer {
       this.#view.scrollPageIntoView({ pageNumber: place.page, destArray });
     });
     bus.on('pagechanging', (e: { pageNumber: number }) => (editor.page = e.pageNumber));
-    bus.on('pagerendered', (e: { pageNumber: number }) => {
-      this.#drawn.add(e.pageNumber);
-      this.#release();
-    });
+    // Counted from the start, so that a page left half drawn by fast scrolling is freed as well.
+    bus.on('pagerender', (e: { pageNumber: number }) => this.#drawn.add(e.pageNumber));
+    bus.on('pagerendered', () => this.#release());
     bus.on('scalechanging', (e: { scale: number; presetValue?: string }) => {
       editor.scale = e.scale;
       editor.fit = e.presetValue === 'page-width' || e.presetValue === 'page-fit' ? e.presetValue : null;
@@ -96,17 +95,24 @@ export class Viewer {
     this.#links.setDocument(doc, null);
   }
 
-  /** Frees pages that are far from view. pdf.js alone would keep ten, each as large as the screen. */
+  /**
+   * Frees pages that are far from view. pdf.js alone would keep ten, each as large as the screen.
+   * It draws the page after the visible ones in advance, and would draw it again without end if that
+   * one were freed, so the neighbours of visible pages always stay.
+   */
   #release() {
     const { scrollTop, clientHeight } = this.container;
+    const within = (number: number, margin: number) => {
+      const div = this.#view.getPageView(number - 1)?.div as HTMLElement | undefined;
+      if (!div) return false;
+      const { offsetTop, offsetHeight } = div;
+      return offsetTop + offsetHeight > scrollTop - margin && offsetTop < scrollTop + clientHeight + margin;
+    };
     for (const number of this.#drawn) {
-      const view = this.#view.getPageView(number - 1);
-      const { offsetTop, offsetHeight } = view.div as HTMLElement;
-      const near = 0.75 * clientHeight;
-      if (offsetTop + offsetHeight > scrollTop - near && offsetTop < scrollTop + clientHeight + near)
-        continue;
+      // The few pixels cover rounding: a page that pdf.js counts as visible must count here too.
+      if (within(number, 0.75 * clientHeight) || within(number - 1, 10) || within(number + 1, 10)) continue;
       this.#drawn.delete(number);
-      view.destroy();
+      this.#view.getPageView(number - 1).destroy();
     }
   }
 

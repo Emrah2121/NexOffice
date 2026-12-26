@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 (2026-12-26)
+
+- PDFs with many or large pictures no longer take gigabytes of memory.
+- An open PDF no longer keeps the processor busy while nobody touches it.
+- Fast scrolling through a PDF frees the pages it leaves behind.
+
 ## 0.1.0 (2026-12-26)
 
 - Tauri 2, Svelte 5 and TypeScript project with tests, lint and formatting.

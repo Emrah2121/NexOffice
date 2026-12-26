@@ -150,11 +150,12 @@ export class PdfEditor implements Editor {
   thumb(number: number, canvas: HTMLCanvasElement, width: number, height: number): () => void {
     const { doc, rotation } = this;
     let task: RenderTask | null = null;
+    let page: PDFPageProxy | null = null;
     let stopped = false;
     this.#thumbs = this.#thumbs.then(async () => {
       if (stopped || !doc) return;
       try {
-        const page = await doc.getPage(number);
+        page = await doc.getPage(number);
         if (stopped) return;
         const full = page.getViewport({ scale: 1, rotation: turn(page.rotate, rotation) });
         const fit = Math.min(width / full.width, height / full.height);
@@ -167,6 +168,9 @@ export class PdfEditor implements Editor {
         await task.promise;
       } catch (error) {
         if (!stopped && error instanceof ChangedError) this.fail(error);
+      } finally {
+        // The small picture is enough; the page's own pictures would stay in memory.
+        page?.cleanup();
       }
     });
     return () => {
@@ -224,6 +228,7 @@ export class PdfEditor implements Editor {
       intent: 'print',
       annotationMode: AnnotationMode.ENABLE,
     }).promise;
+    page.cleanup();
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
     canvas.width = 0;
     if (!blob) throw new Error('There is not enough memory to print this page.');

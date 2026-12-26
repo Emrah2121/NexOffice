@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { copyFileSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fixture, launch, sleep } from './helpers.mjs';
@@ -159,7 +160,8 @@ test('protected, damaged and changed files', async () => {
     await sleep(50);
     writeFileSync(app.file('moving.pdf'), makePdf({ pages: [{ text: 'New' }] }));
     await app.click('[aria-label="Page number"]');
-    await app.type('30');
+    // A page in the middle: the first and the last ones have been read already.
+    await app.type('15');
     await app.key('Enter');
     await app.toast('Another program changed this file');
     await app.eval(
@@ -202,6 +204,71 @@ test('the preview of each editor opens in the viewer and can be kept', async () 
       await app.rect('[data-create=document]');
       await app.eval(`document.querySelectorAll('.toast button[aria-label]').forEach((b) => b.click())`);
     }
+    assert.deepEqual(app.problems, []);
+  } finally {
+    await app.close();
+  }
+});
+
+test('scanned pages do not fill the memory', async () => {
+  const app = await launch();
+  try {
+    // An A4 page scanned at 200 dpi.
+    const [width, height] = [1654, 2339];
+    const picture = await app.eval(`(() => {
+      const c = Object.assign(document.createElement('canvas'), { width: ${width}, height: ${height} });
+      const x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      x.fillStyle = '#c00'; x.fillRect(0, 0, c.width, 700);
+      return c.toDataURL('image/jpeg').split(',')[1];
+    })()`);
+    const scan = { width, height, data: Buffer.from(picture, 'base64') };
+    const pages = Array.from({ length: 40 }, (_, i) => ({ text: `Scan ${i + 1}` }));
+    const memory = () => {
+      const args = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/process-memory.ps1'];
+      const text = execFileSync('powershell', [...args, '-Root', String(app.child.pid)], {
+        encoding: 'utf8',
+      });
+      return Math.round(JSON.parse(text).privateBytes / 1024 / 1024);
+    };
+    await open(app, 'scan.pdf', makePdf({ pages, scan }));
+    await drawn(app, 1);
+    await sleep(1500);
+    const opened = memory();
+    // Nothing is drawn while nobody touches the document. An endless redraw kept the processor busy.
+    const redrawn = await app.eval(`new Promise((done) => {
+      let count = 0;
+      const watch = new MutationObserver((list) => {
+        for (const { addedNodes } of list) for (const e of addedNodes) if (e.tagName === 'CANVAS') count++;
+      });
+      watch.observe(document.querySelector('.container'), { subtree: true, childList: true });
+      setTimeout(() => { watch.disconnect(); done(count); }, 2000);
+    })`);
+    assert.equal(redrawn, 0, 'canvases drawn while idle');
+    for (const page of [8, 16, 24, 32, 40]) {
+      await app.eval(`document.querySelector('.container').scrollTo(0,
+        document.querySelector('.page[data-page-number="${page}"]').offsetTop)`);
+      await drawn(app, page);
+    }
+    const read = memory();
+    // The picture is really there.
+    const red = await app.eval(`(() => {
+      const c = document.querySelector('.page[data-page-number="40"] canvas');
+      return [...c.getContext('2d').getImageData(Math.floor(c.width / 2), Math.floor(c.height * 0.02), 1, 1).data];
+    })()`);
+    assert.ok(red[0] > 180 && red[1] < 40, `the picture is drawn: ${red}`);
+    // Pages that fast scrolling leaves half drawn are freed too.
+    const box = `document.querySelector('.container')`;
+    for (let i = 0; i <= 60; i++) {
+      await app.eval(`${box}.scrollTo(0, ${box}.scrollHeight * ${i / 60})`);
+      await sleep(25);
+    }
+    await sleep(1000);
+    const kept = await app.eval(
+      `[...document.querySelectorAll('.page[data-page-number]')].filter((p) => p.querySelector('canvas')).map((p) => p.dataset.pageNumber)`,
+    );
+    assert.ok(kept.length <= 3, `drawn pages after scrolling: ${kept}`);
+    assert.ok(opened < 700 && read < 700, `${opened} MB after opening, ${read} MB after reading`);
     assert.deepEqual(app.problems, []);
   } finally {
     await app.close();
